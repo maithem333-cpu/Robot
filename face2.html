@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>سوبر فرايدي - وجه متفاعل</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #020617, #000);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      direction: rtl;
+      color: #e5e7eb;
+    }
+
+    .center {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .avatar {
+      width: min(60vw, 60vh);
+      height: min(60vw, 60vh);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #4f46e5, #1e293b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 80px rgba(59,130,246,0.7),
+        0 0 160px rgba(34,197,94,0.4);
+    }
+
+    .face {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #111827, #020617);
+      position: relative;
+      box-shadow: inset 0 -20px 40px rgba(0,0,0,0.8);
+    }
+
+    .eye {
+      position: absolute;
+      top: 30%;
+      width: 12%;
+      height: 12%;
+      background: #f9fafb;
+      border-radius: 50%;
+      box-shadow: 0 0 18px rgba(15,23,42,0.9);
+      overflow: hidden;
+    }
+
+    .eye::after {
+      content: "";
+      position: absolute;
+      width: 55%;
+      height: 55%;
+      background: #020617;
+      border-radius: 50%;
+      top: 22%;
+      left: 22%;
+    }
+
+    .eye.left {
+      left: 26%;
+    }
+
+    .eye.right {
+      right: 26%;
+    }
+
+    .mouth {
+      position: absolute;
+      bottom: 23%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40%;
+      height: 16%;
+      background: #020617;
+      border-radius: 0 0 90px 90px;
+      border: 4px solid #f97316;
+      border-top: none;
+      overflow: hidden;
+    }
+
+    .mouth-inner {
+      position: absolute;
+      width: 120%;
+      left: -10%;
+      height: 120%;
+      background: #ef4444;
+      top: 100%;
+      border-radius: 50%;
+    }
+
+    .avatar.talking .mouth-inner {
+      animation: talk 0.16s infinite alternate;
+    }
+
+    .avatar.idle .eye::after {
+      animation: blink 3.2s infinite;
+    }
+
+    @keyframes talk {
+      0% { top: 70%; }
+      100% { top: -5%; }
+    }
+
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    .title {
+      position: absolute;
+      top: 3%;
+      width: 100%;
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      text-shadow: 0 0 10px #000;
+    }
+
+    .status {
+      position: absolute;
+      bottom: 4%;
+      width: 100%;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #9ca3af;
+      text-shadow: 0 0 10px #000;
+      min-height: 1.5em;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(0,0,0,0.96));
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .overlay-title {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .overlay-text {
+      font-size: 1rem;
+      color: #d1d5db;
+      max-width: 420px;
+      line-height: 1.7;
+    }
+
+    .overlay-hint {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="center" id="screen">
+    <div class="title">سوبر فرايدي - مساعد لولو الصوتي</div>
+
+    <div id="avatar" class="avatar idle">
+      <div class="face">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="mouth">
+          <div class="mouth-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <!-- هذه الطبقة فقط لأول تشغيل (لمسة واحدة من الموظف) -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-title">اضغط هنا لتشغيل سوبر فرايدي</div>
+      <div class="overlay-text">
+        بعد الضغط لأول مرة، يبدأ سوبر فرايدي:
+        <br>🎧 يسمع أسئلة العملاء تلقائياً
+        <br>🗣 يجاوبهم بصوت عربي
+        <br>👄 يحرك الفم ويتفاعل مع الكلام
+        <br><br>ما يحتاج أي أزرار بعد كذا.
+      </div>
+      <div class="overlay-hint">
+        يُفضّل تشغيله من موظف الفرع قبل بدء استقبال العملاء.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===========================
+    // 1) سكربت الأسئلة والأجوبة
+    // ===========================
+
+    const FALLBACK_ANSWER = "أسف مافهمت عليك, أستاذ ميثم ممكن تساعدني؟.";
+
+    const faqPairs = [
+      {
+        q: "السلام عليكم",
+        a: "وعليكم السلام ورحمة الله، أهلاً وسهلاً في لولو بمهرجان الجمعة المذهلة! أنا سوبر فرايدي وسعيد إني أشوفكم اليوم."
+      },
+      {
+        q: "ايش افضل العروض عندكم في لولو",
+        a: "عندنا جميع العروض اللي تسعدكم وتسعد جميع عملائنا، وتصل الخصومات في لولو الجمعة المذهلة إلى 70٪."
+      },
+      {
+        q: "ايش الاقسام اللي تشمل الجمعة المذهلة",
+        a: "جميع الأقسام في لولو من الإلكترونيات والجوالات والأجهزة المنزلية وحتى الملابس والأواني، ولو تبيني أكمل أعدد لك الأقسام مستعد، بس بيطول الوقت ههههه."
+      },
+      {
+        q: "في عرض على ايفون 17 برو ماكس",
+        a: "هههههه، لأنه جوال جديد وقوي تبي عليه عرض؟ نقدر نسأل أستاذ ميثم يجاوبنا إذا عليه عرض أو لا."
+      }
+      // أضف باقي الأسئلة والأجوبة هنا بنفس الشكل
+    ];
+
+    function normalize(text) {
+      return text
+        .toLowerCase()
+        .replace(/[؟?]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getAnswerForQuestion(userQuestion) {
+      const query = normalize(userQuestion || "");
+      if (!query) return null;
+
+      let bestScore = 0;
+      let bestAnswer = null;
+
+      faqPairs.forEach(pair => {
+        const nq = normalize(pair.q);
+        let score = 0;
+
+        if (query === nq) {
+          score = 100;
+        } else if (query.includes(nq) || nq.includes(query)) {
+          score = 80;
+        } else {
+          const qWords = nq.split(" ");
+          qWords.forEach(w => {
+            if (w && query.includes(w)) score += 5;
+          });
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestAnswer = pair.a;
+        }
+      });
+
+      if (bestScore >= 40) {
+        return bestAnswer;
+      } else {
+        return null;
+      }
+    }
+
+    // ===========================
+    // 2) تحريك الوجه
+    // ===========================
+    const avatarEl = document.getElementById("avatar");
+    const statusEl = document.getElementById("status");
+    const overlayEl = document.getElementById("overlay");
+
+    function setTalking(isTalking) {
+      if (isTalking) {
+        avatarEl.classList.add("talking");
+        avatarEl.classList.remove("idle");
+      } else {
+        avatarEl.classList.remove("talking");
+        avatarEl.classList.add("idle");
+      }
+    }
+
+    // ===========================
+    // 3) TTS: تحويل النص إلى كلام
+    // ===========================
+    let isSpeaking = false;
+
+    function speakText(text, onDone) {
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "تحويل النص إلى كلام غير مدعوم في هذا المتصفح.";
+        if (onDone) onDone();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ar-SA";
+
+      utterance.onstart = () => {
+        isSpeaking = true;
+        setTalking(true);
+        statusEl.textContent = "سوبر فرايدي يجيب...";
+      };
+
+      utterance.onend = () => {
+        isSpeaking = false;
+        setTalking(false);
+        statusEl.textContent = "أستمع لسؤال جديد...";
+        if (onDone) onDone();
+      };
+
+      utterance.onerror = () => {
+        isSpeaking = false;
+        setTalking(false);
+        statusEl.textContent = "حصل خطأ في الصوت.";
+        if (onDone) onDone();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ===========================
+    // 4) STT: التعرف على الصوت
+    // ===========================
+    let recognition = null;
+    let started = false;
+
+    function initRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        statusEl.textContent = "التعرف على الصوت غير مدعوم في هذا المتصفح.";
+        return null;
+      }
+
+      const rec = new SpeechRecognition();
+      rec.lang = "ar-SA";
+      rec.continuous = false;
+      rec.interimResults = false;
+
+      rec.onstart = () => {
+        statusEl.textContent = "أسمعك الآن، تفضل بسؤالك...";
+      };
+
+      rec.onend = () => {
+        // بعد انتهاء الاستماع، لو شغال المساعد نرجع نسمع مرة ثانية بعد الرد
+        if (started && !isSpeaking) {
+          setTimeout(() => {
+            try { rec.start(); } catch (e) {}
+          }, 250);
+        }
+      };
+
+      rec.onerror = (event) => {
+        statusEl.textContent = "خطأ في الاستماع: " + (event.error || "");
+        if (started && !isSpeaking) {
+          setTimeout(() => {
+            try { rec.start(); } catch (e) {}
+          }, 1000);
+        }
+      };
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript || "";
+        handleUserQuestion(transcript);
+      };
+
+      return rec;
+    }
+
+    // ===========================
+    // 5) منطق الرد الكامل
+    // ===========================
+    function handleUserQuestion(text) {
+      const answer = getAnswerForQuestion(text) || FALLBACK_ANSWER;
+      // نوقف الاستماع أثناء الكلام عشان ما يسمع نفسه
+      try { recognition && recognition.stop(); } catch (e) {}
+
+      speakText(answer, () => {
+        // بعد ما يخلص الكلام، يرجع يسمع
+        if (started && recognition) {
+          try { recognition.start(); } catch (e) {}
+        }
+      });
+    }
+
+    // ===========================
+    // 6) تشغيل المساعد بلمسة واحدة
+    // ===========================
+    function startAssistant() {
+      if (started) return;
+      started = true;
+
+      overlayEl.style.display = "none";
+
+      recognition = initRecognition();
+      if (!recognition) return;
+
+      // رسالة ترحيبية أولى
+      const welcomeText = "أهلاً وسهلاً في لولو! أنا سوبر فرايدي، اسألني عن عروض الجمعة المذهلة، الأقسام المشاركة، أو عن أقوى العروض عندنا.";
+      speakText(welcomeText, () => {
+        try { recognition.start(); } catch (e) {}
+      });
+    }
+
+    overlayEl.addEventListener("click", startAssistant);
+    // لو تبغى حتى أي مكان في الشاشة يشتغل أول مرة، فعل السطر هذا:
+    // document.getElementById("screen").addEventListener("click", startAssistant);
+  </script>
+</body>
+</html>
